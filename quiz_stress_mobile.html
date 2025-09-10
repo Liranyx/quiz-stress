@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Évaluation de votre stress (PSS-10)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f7fa;
+      color: #333;
+    }
+    header {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: white;
+      padding: 1.2rem;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.3rem;
+      margin: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      padding: 1rem;
+    }
+    .question {
+      background: white;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .question p {
+      margin-bottom: 0.8rem;
+    }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .option {
+      flex: 1 1 45%;
+      padding: 0.8rem;
+      text-align: center;
+      background: #e9eff5;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .option:hover {
+      background: #d3e3f5;
+    }
+    .option.selected {
+      background: #4facfe;
+      color: white;
+      font-weight: bold;
+    }
+    button {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 10px;
+      background: #00c9a7;
+      color: white;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #00b093;
+    }
+    .result {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 1.2rem;
+      font-weight: bold;
+      padding: 1rem;
+      border-radius: 12px;
+    }
+    .low { background: #c8f7c5; }
+    .moderate { background: #fff7ae; }
+    .high { background: #ffb3b3; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Test de stress perçu (PSS-10)</h1>
+    <p>Répondez aux 10 questions pour évaluer votre niveau de stress</p>
+  </header>
+  <div class="container" id="quiz"></div>
+  <div class="container">
+    <button onclick="calculerScore()">Voir mon résultat</button>
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    const items = [
+      "Au cours du dernier mois, à quelle fréquence avez-vous été bouleversé par quelque chose d’inattendu ?",
+      "Combien de fois avez-vous ressenti que vous ne pouviez pas contrôler les choses importantes de votre vie ?",
+      "À quelle fréquence vous êtes-vous senti nerveux et stressé ?",
+      "À quelle fréquence avez-vous senti que les choses allaient dans votre sens ?",
+      "À quelle fréquence avez-vous réussi à gérer efficacement vos problèmes personnels ?",
+      "À quelle fréquence vous êtes-vous senti que les choses s’accumulaient tellement que vous ne pouviez pas y faire face ?",
+      "À quelle fréquence avez-vous senti que vous étiez en contrôle ?",
+      "À quelle fréquence avez-vous ressenti que vous aviez la facilité de faire les choses que vous souhaitez faire ?",
+      "À quelle fréquence avez-vous été irrité par des choses hors de votre contrôle ?",
+      "À quelle fréquence avez-vous senti que les difficultés s’accumulaient trop ?"
+    ];
+    const reverseIndices = [3, 4, 6, 7]; // questions à inverser
+
+    const options = [
+      { text: "Jamais", value: 0 },
+      { text: "Presque jamais", value: 1 },
+      { text: "Parfois", value: 2 },
+      { text: "Assez souvent", value: 3 },
+      { text: "Très souvent", value: 4 },
+    ];
+
+    const quizDiv = document.getElementById("quiz");
+
+    items.forEach((q, i) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.innerHTML = `<p>${i + 1}. ${q}</p>`;
+      const optDiv = document.createElement("div");
+      optDiv.className = "options";
+
+      options.forEach(opt => {
+        const span = document.createElement("div");
+        span.className = "option";
+        span.textContent = opt.text;
+        span.onclick = () => {
+          document.querySelectorAll(`#q${i} .option`).forEach(el => el.classList.remove("selected"));
+          span.classList.add("selected");
+          span.dataset.value = opt.value;
+        };
+        optDiv.appendChild(span);
+      });
+      div.appendChild(optDiv);
+      div.id = `q${i}`;
+      quizDiv.appendChild(div);
+    });
+
+    function calculerScore() {
+      let sum = 0;
+      let completed = true;
+
+      items.forEach((_, i) => {
+        const selected = document.querySelector(`#q${i} .option.selected`);
+        if (!selected) {
+          completed = false;
+          return;
+        }
+        let val = parseInt(selected.dataset.value);
+        if (reverseIndices.includes(i)) {
+          val = 4 - val;
+        }
+        sum += val;
+      });
+
+      const resultDiv = document.getElementById("result");
+      if (!completed) {
+        resultDiv.textContent = "⚠️ Veuillez répondre à toutes les questions avant de voir votre score.";
+        resultDiv.className = "result";
+        return;
+      }
+
+      let niveau, cssClass;
+      if (sum <= 13) { niveau = "Faible niveau de stress"; cssClass = "low"; }
+      else if (sum <= 26) { niveau = "Stress modéré"; cssClass = "moderate"; }
+      else { niveau = "Stress élevé"; cssClass = "high"; }
+
+      resultDiv.textContent = `Votre score : ${sum} / 40 — ${niveau}`;
+      resultDiv.className = `result ${cssClass}`;
+    }
+  </script>
+</body>
+</html>
